@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Modul 294 - TODO SPA</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f4f6f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .app-container {
+            background-color: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .column-left {
+            width: 38%;
+            float: left;
+            padding-right: 20px;
+            border-right: 1px solid #e2e8f0;
+        }
+
+        .column-right {
+            width: 60%;
+            float: right;
+            padding-left: 20px;
+        }
+
+        h2 {
+            color: #1e3a8a;
+            font-size: 20px;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #3b82f6;
+            padding-bottom: 5px;
+        }
+
+        .form-group { margin-bottom: 15px; }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+
+        input[type="text"], input[type="date"], select, textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .checkbox-group { margin: 15px 0; }
+        .checkbox-group label { display: inline; font-weight: normal; margin-left: 5px; }
+
+        .priority-display {
+            padding: 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 5px;
+            border: 1px solid #cbd5e1;
+        }
+
+        .prio-a { background-color: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+        .prio-b { background-color: #ffedd5; color: #9a3412; border-color: #fed7aa; }
+        .prio-c { background-color: #fef9c3; color: #854d0e; border-color: #fef08a; }
+        .prio-d { background-color: #f1f5f9; color: #475569; border-color: #e2e8f0; }
+
+        .btn {
+            background-color: #2563eb;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn:hover { background-color: #1d4ed8; }
+        .btn-clear { background-color: #64748b; margin-top: 5px; }
+        .btn-clear:hover { background-color: #475569; }
+
+        /* Neues Layout für die Suche und den Filter nebeneinander */
+        .search-filter-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .todo-list { list-style-type: none; padding: 0; margin: 0; }
+
+        .todo-item {
+            background-color: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .todo-item.border-a { border-left: 5px solid #ef4444; }
+        .todo-item.border-b { border-left: 5px solid #f97316; }
+        .todo-item.border-c { border-left: 5px solid #eab308; }
+        .todo-item.border-d { border-left: 5px solid #94a3b8; }
+
+        .todo-item h3 { margin: 0 0 5px 0; font-size: 16px; color: #1e293b; }
+        .todo-meta { font-size: 12px; color: #64748b; }
+        .todo-actions { margin-top: 10px; text-align: right; }
+        .action-link { font-size: 12px; margin-left: 15px; cursor: pointer; text-decoration: underline; }
+        .action-edit { color: #2563eb; }
+        .action-delete { color: #dc2626; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <div class="column-left">
+            <h2 id="form-title">TODO Erfassen / Ändern</h2>
+            <form id="todo-form">
+                <input type="hidden" id="todo-index" value="">
+
+                <div class="form-group">
+                    <label for="title">Titel (max. 255 Zeichen)</label>
+                    <input type="text" id="title" maxlength="255" required placeholder="z.B. Projektbericht schreiben...">
+                </div>
+
+                <div class="form-group">
+                    <label for="author">Autor (max. 20 Zeichen)</label>
+                    <input type="text" id="author" maxlength="20" required placeholder="Ihr Name">
+                </div>
+
+                <div class="form-group">
+                    <label for="category">Kategorie</label>
+                    <select id="category">
+                        <option value="Arbeit">Arbeit</option>
+                        <option value="Sport">Sport</option>
+                        <option value="Reisen">Reisen</option>
+                        <option value="Restaurant">Restaurant</option>
+                        <option value="Sonstiges">Sonstiges</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="type">Typ</label>
+                    <select id="type">
+                        <option value="Task">Aufgabe (Task)</option>
+                        <option value="Event">Termin (Event)</option>
+                    </select>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="wichtig">
+                    <label for="wichtig">Wichtig (Boolean)</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="dringend">
+                    <label for="dringend">Dringend (Boolean)</label>
+                </div>
+
+                <div class="form-group">
+                    <label>Priorität (Display Only)</label>
+                    <div id="priority-box" class="priority-display prio-d">D - Weg damit</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="startdate">Startdatum</label>
+                    <input type="date" id="startdate">
+                </div>
+
+                <div class="form-group">
+                    <label for="enddate">Enddatum</label>
+                    <input type="date" id="enddate">
+                </div>
+
+                <div class="form-group">
+                    <label for="progress">Fortschritt (0 - 100%)</label>
+                    <input type="text" id="progress" placeholder="0" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Beschreibung</label>
+                    <textarea id="description" rows="3" placeholder="Optionale Details..."></textarea>
+                </div>
+
+                <button type="submit" class="btn">TODO Speichern</button>
+                <button type="button" class="btn btn-clear" id="btn-reset" onclick="resetForm()">Abbrechen / Neu</button>
+            </form>
+        </div>
+
+        <div class="column-right">
+            <h2>Aufgabenübersicht &amp; Filter</h2>
+            
+            <div class="search-filter-container">
+                <input type="text" id="search" oninput="renderTodos()" placeholder="🔍 Suchen..." style="flex: 2;">
+                
+                <select id="filter-category" onchange="renderTodos()" style="flex: 1;">
+                    <option value="All">Alle Kategorien anzeigen</option>
+                    <option value="Arbeit">Nur Arbeit</option>
+                    <option value="Sport">Nur Sport</option>
+                    <option value="Reisen">Nur Reisen</option>
+                    <option value="Restaurant">Nur Restaurant</option>
+                    <option value="Sonstiges">Nur Sonstiges</option>
+                </select>
+            </div>
+
+            <ul id="todo-list" class="todo-list">
+                </ul>
+        </div>
+
+    </div>
+
+    <script src="To-Do.js"></script>
+</body>
+</html>
